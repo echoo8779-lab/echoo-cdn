@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echoo IPTV — دليل التثبيت السهل خطوة بخطوة</title>
+<style>
+  :root {
+    --accent: #E50914;
+    --accent2: #ff3b45;
+    --bg: #07090f;
+    --card: #111624;
+    --card2: #171d2f;
+    --border: rgba(255,255,255,0.11);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --info: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body {
+    background: radial-gradient(ellipse 80% 45% at 50% 0%, #2a0a12 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 22px 14px 80px;
+    line-height: 1.75;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  /* Top Hero */
+  .hero {
+    text-align: center;
+    padding: 28px 20px 24px;
+    background: linear-gradient(180deg, rgba(20,25,40,0.96), rgba(13,17,28,0.96));
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    margin-bottom: 20px;
+  }
+  .hero img { max-height: 68px; margin-bottom: 14px; }
+  .langs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .lbtn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #e2e8f0;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .lbtn.active, .lbtn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hero h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 680px; margin: 0 auto 18px; }
+
+  /* Golden Rule Banner */
+  .golden-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(229,9,20,0.12));
+    border: 1px solid rgba(245,158,11,0.45);
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14.5px;
+    color: #fef3c7;
+  }
+  .golden-ico { font-size: 26px; line-height: 1; flex-shrink: 0; }
+
+  /* Brand Picker Tabs */
+  .picker-label {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+  .brands {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 720px) { .brands { grid-template-columns: repeat(2, 1fr); } }
+  .brand-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 12px;
+    color: #fff;
+    cursor: pointer;
+    text-align: center;
+    transition: .2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-btn:hover { border-color: rgba(255,255,255,0.35); transform: translateY(-2px); }
+  .brand-btn.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(229,9,20,0.22), rgba(17,22,36,0.98));
+    box-shadow: 0 0 24px rgba(229,9,20,0.32);
+  }
+  .brand-emoji { font-size: 28px; }
+  .brand-name { font-size: 16px; font-weight: 900; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+
+  /* Download Bar inside active brand */
+  .dl-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dl-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 3px; }
+  .dl-box p { font-size: 13px; color: var(--muted); }
+  .dl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: var(--accent);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    transition: .18s;
+  }
+  .btn:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-sec { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); }
+  .btn-sec:hover { background: rgba(255,255,255,0.16); }
+
+  /* Step Cards */
+  .steps-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 22px;
+    position: relative;
+    transition: .2s;
+  }
+  .step-card.done {
+    border-color: rgba(34,197,94,0.55);
+    background: linear-gradient(135deg, rgba(34,197,94,0.09), var(--card));
+  }
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .step-left { display: flex; align-items: center; gap: 12px; }
+  .step-num {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 900;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(229,9,20,0.4);
+  }
+  .step-card.done .step-num { background: var(--ok); box-shadow: 0 4px 14px rgba(34,197,94,0.35); }
+  .step-title { font-size: 17px; font-weight: 800; color: #fff; }
+  .check-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .step-card.done .check-btn { background: rgba(34,197,94,0.2); border-color: var(--ok); color: #86efac; }
+  .step-body { font-size: 15px; color: #e2e8f0; }
+  .step-body b { color: #fff; }
+
+  /* Mini TV Screen Popup Mockup */
+  .tv-screen {
+    margin-top: 12px;
+    background: linear-gradient(180deg, #0c1222, #070a14);
+    border: 2px solid rgba(56,189,248,0.35);
+    border-radius: 16px;
+    padding: 14px 16px;
+    max-width: 440px;
+  }
+  .tv-screen-head {
+    font-size: 12px;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .tv-red-badge {
+    display: inline-block;
+    background: #dc2626;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Visual Mini Mockups inside steps */
+  .mockup {
+    margin-top: 12px;
+    background: #080b12;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 12px 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+  .key-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    padding: 4px 10px;
+    background: #1e293b;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-bottom: 3px solid #0f172a;
+    border-radius: 9px;
+    font-weight: 900;
+    color: #facc15;
+    font-family: Consolas, monospace;
+    direction: ltr;
+  }
+  .switch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(34,197,94,0.14);
+    border: 1px solid rgba(34,197,94,0.5);
+    color: #86efac;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .copy-wrap {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #070a10;
+    border: 1px dashed var(--accent);
+    border-radius: 12px;
+    padding: 9px 14px;
+  }
+  .copy-code {
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    color: #facc15;
+    direction: ltr;
+    word-break: break-all;
+    font-weight: 700;
+  }
+  .copy-btn {
+    background: rgba(229,9,20,0.2);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--accent); }
+  .note {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.3);
+    color: #bae6fd;
+    font-size: 13.5px;
+  }
+  .warn-note {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.38);
+    color: #fde68a;
+    font-size: 13.5px;
+  }
+
+  /* Activation & FAQ Sections */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  .section-card h2 {
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .remote-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .remote-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+  }
+  .remote-item strong { display: block; color: #facc15; margin-bottom: 3px; font-size: 14px; }
+
+  /* Accordion FAQ */
+  details.faq {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+  }
+  details.faq summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details.faq summary::after { content: "➕"; font-size: 13px; color: var(--accent); }
+  details.faq[open] summary::after { content: "➖"; }
+  details.faq p { margin-top: 10px; font-size: 14px; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #16a34a;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: none;
+    z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="https://resellers.echoo8779.workers.dev/smarttv/logo.png" alt="Echoo IPTV">
+    <div class="langs">
+      <button class="lbtn active" data-l="ar" onclick="setLang('ar')">🇸🇦 العربية</button>
+      <button class="lbtn" data-l="en" onclick="setLang('en')">🇺🇸 English</button>
+      <button class="lbtn" data-l="fr" onclick="setLang('fr')">🇫🇷 Français</button>
+      <button class="lbtn" data-l="es" onclick="setLang('es')">🇪🇸 Español</button>
+    </div>
+    <h1 id="gTitle"></h1>
+    <p id="gSub"></p>
+    <div id="heroDownloads" class="dl-actions" style="justify-content:center;margin-top:14px;"></div>
+  </div>
+
+  <div class="golden-box">
+    <div class="golden-ico">⚠️</div>
+    <div id="goldenText"></div>
+  </div>
+
+  <div class="picker-label" id="pickerLabel"></div>
+  <div class="brands">
+    <button class="brand-btn active" data-b="samsung" onclick="setBrand('samsung')">
+      <span class="brand-emoji">📺</span>
+      <span class="brand-name">Samsung TV</span>
+      <span class="brand-sub">Tizen OS (الأكثر تفصيلاً)</span>
+    </button>
+    <button class="brand-btn" data-b="lg" onclick="setBrand('lg')">
+      <span class="brand-emoji">📺</span>
+      <span class="brand-name">LG Smart TV</span>
+      <span class="brand-sub">webOS (2018 – 2026)</span>
+    </button>
+    <button class="brand-btn" data-b="vidaa" onclick="setBrand('vidaa')">
+      <span class="brand-emoji">📺</span>
+      <span class="brand-name">Hisense / Toshiba</span>
+      <span class="brand-sub">VIDAA OS</span>
+    </button>
+    <button class="brand-btn" data-b="android" onclick="setBrand('android')">
+      <span class="brand-emoji">🤖</span>
+      <span class="brand-name">Android / Google TV</span>
+      <span class="brand-sub">Sony · TCL · Xiaomi · Fire TV</span>
+    </button>
+  </div>
+
+  <div id="brandContainer"></div>
+
+  <div class="section-card">
+    <h2 id="actTitle"></h2>
+    <div id="actBody"></div>
+    <div class="remote-grid" id="remoteGrid"></div>
+  </div>
+
+  <div class="section-card">
+    <h2 id="faqTitle"></h2>
+    <div id="faqList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = "https://resellers.echoo8779.workers.dev/smarttv/";
+const APK_URL = "https://resellers.echoo8779.workers.dev/echoo.apk";
+
+let curLang = "ar";
+let curBrand = "samsung";
+
+const DATA = {
+  ar: {
+    dir: "rtl",
+    title: "دليل تثبيت Echoo IPTV خطوة بخطوة (بأبسط طريقة)",
+    sub: "لا تقلق! اتبع الخطوات بالترتيب وعلّم علامة ✅ على كل خطوة تخلصها، وخلال دقيقتين بيكون التطبيق شغال على شاشتك.",
+    golden: "<b>أهم شرط قبل ما تبدأ (اقرأه منيح):</b> لازم يكون التلفزيون والموبايل (أو الكمبيوتر) متصلين على <b>نفس راوتر الواي فاي</b> في البيت. لو موبايلك شغال على بيانات الهاتف (4G/5G) التطبيق ما رح يشوف الشاشة!",
+    picker: "👇 أول خطوة: اضغط على نوع شاشتك من هنا عشان تطلعلك خطواتها لحالها:",
+    doneBtn: "تمت الخطوة ✅",
+    markBtn: "علّم كمكتمل",
+    copied: "تم النسخ بنجاح! ✅",
+    copyTxt: "📋 نسخ",
+    brands: {
+      lg: {
+        dlTitle: "📥 حمّل أداة التثبيت على موبايلك الأندرويد أو الكمبيوتر",
+        dlSub: "بتحتاج تنزّل واحد منهم فقط (إما على موبايل أندرويد أو على لابتوب ويندوز):",
+        dlBtns: [
+          { label: "📱 تحميل مثبّت الأندرويد (APK)", url: BASE + "Echoo-TV-Installer.apk", primary: true },
+          { label: "💻 تحميل مثبّت الويندوز (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true },
+          { label: "📦 ملف LG المباشر (.ipk)", url: BASE + "EchooTV-LG.ipk", primary: false }
+        ],
+        steps: [
+          {
+            t: "نزّل تطبيق «Developer Mode» على شاشة LG",
+            b: "امسك ريموت LG واضغط زر البيت <b>🏠</b>، وافتح متجر التطبيقات <b>Apps</b> (أو LG Content Store). اضغط على علامة البحث <b>🔍</b> واكتب كلمة <b>Developer Mode</b> وثبّته على التلفزيون.",
+            mockup: `<span class="key-cap">🏠 Home</span> ⬅️ <span class="key-cap">Apps</span> ⬅️ <span class="key-cap">🔍 Developer Mode</span> ⬅️ <span class="switch-pill">Install / تثبيت</span>`
+          },
+          {
+            t: "افتح Developer Mode وسجّل دخول بحساب LG",
+            b: "افتح تطبيق <b>Developer Mode</b> على التلفزيون. رح يطلب منك إيميل وباسورد حساب LG.<br>إذا ما عندك حساب LG: افتح من موبايلك الموقع <span class='key-cap'>webostv.developer.lge.com</span> وسوي حساب مجاني بدقيقة وحدة، وبعدها اكتب الإيميل والباسورد على شاشة التلفزيون واضغط <b>Login</b>.",
+            note: "💡 تأكد إنك فتحت الإيميل اللي بعتته LG وضغطت رابط التفعيل عشان يقبل الدخول على الشاشة."
+          },
+          {
+            t: "فعّل الخيارين المهمين داخل Developer Mode",
+            b: "بعد ما تدخل داخل التطبيق على شاشة LG:<br>1) اضغط على <b>Dev Mode Status</b> وحوّله إلى <b>ON</b> (التلفزيون رح يطفي ويعيد التشغيل لحاله — استنى 15 ثانية).<br>2) بعد ما تشتغل الشاشة، ارجع افتح <b>Developer Mode</b> مرة ثانية، واضغط على <b>Key Server</b> وحوّله إلى <b>ON</b>.",
+            mockup: `<span class="switch-pill">Dev Mode Status: ON 🟢</span> <span class="switch-pill">Key Server: ON 🟢</span>`,
+            warn: "⚠️ لا تطلع من شاشة Developer Mode! خليها مفتوحة قدامك لأننا بدنا الكود اللي طالع عليها في الخطوة الجاية."
+          },
+          {
+            t: "شوف كود «Passphrase» الظاهر على شاشة التلفزيون",
+            b: "تحت كلمة Key Server على اليسار رح تلاقي كود قصير من 6 حروف وأرقام مكتوب جنبه <b>Passphrase</b> (مثلاً: <span class='key-cap'>A4K9P2</span>). خليك شايفه أو صوّره بموبايلك.",
+            note: "💡 انتبه للحروف الكبيرة والصغيرة! اكتبها بالضبط مثل ما هي ظاهرة على التلفزيون."
+          },
+          {
+            t: "افتح تطبيق «Echoo TV Installer» على موبايلك أو الكمبيوتر",
+            b: "افتح برنامج التثبيت اللي حمّلته فوق، واضغط زر <b>🔍 بحث تلقائي عن الشاشات</b>.<br>خلال ثواني رح يظهر اسم شاشة LG الخاصة فيك -> اضغط عليها لتحديدها.<br>رح تطلع رسالة على شاشة التلفزيون تسألك هل توافق على الاتصال -> اضغط بالريموت على <b>Accept (موافق)</b>.",
+            warn: "⚠️ لو تستخدم كمبيوتر ويندوز وطلعت شاشة زرقاء اسمها (Windows protected your PC): اضغط على <b>More info (معلومات إضافية)</b> وبعدها اضغط <b>Run anyway (التشغيل على أي حال)</b> — البرنامج آمن 100%."
+          },
+          {
+            t: "اكتب الـ Passphrase واضغط تثبيت 🚀",
+            b: "في تطبيق المثبّت، اكتب كود الـ <b>Passphrase</b> في الخانة المخصصة، ثم اضغط زر <b>🚀 تثبيت Echoo IPTV على شاشة LG الآن</b>.<br>انتظر 5 ثواني فقط حتى تظهر لك رسالة <b>تم التثبيت بنجاح ✅</b>!",
+            note: "💡 للشاشات القديمة (موديل قبل 2020) يفضل تختار دقة <b>720p</b> قبل الضغط على تثبيت."
+          },
+          {
+            t: "افتح تطبيق Echoo IPTV واستمتع 🎉",
+            b: "اضغط زر البيت <b>🏠</b> في ريموت LG، واسحب بالريموت لآخر قائمة التطبيقات، رح تلاقي أيقونة <b>Echoo IPTV</b> الحمراء مثبتة رسمياً! افتحها وأدخل كود التفعيل.",
+            note: "💡 ملاحظة صغيرة لشاشات LG: تطبيق Developer Mode فيه عدّاد 1000 ساعة (حوالي شهر ونص). كل شهر افتح Developer Mode واضغط زر <b>Extend</b> عشان يضل التطبيق ثابت للأبد."
+          }
+        ]
+      },
+      samsung: {
+        dlTitle: "📥 تثبيت Echoo IPTV على شاشة Samsung (بالتفصيل الممل — 8 خطوات سهلة)",
+        dlSub: "تقدر تثبت من <b>موبايلك الأندرويد (APK)</b> أو من <b>كمبيوتر ويندوز (EXE)</b> على نفس شبكة الواي فاي مع شاشة سامسونج:",
+        dlBtns: [
+          { label: "📱 تحميل مثبّت الموبايل الأندرويد (Echoo-TV-Installer.apk)", url: BASE + "Echoo-TV-Installer.apk", primary: true },
+          { label: "💻 تحميل مثبّت الويندوز (Echoo-TV-Installer.exe)", url: BASE + "Echoo-TV-Installer.exe", primary: true },
+          { label: "📦 ملف Samsung المباشر (.wgt)", url: BASE + "EchooTV-Samsung.wgt", primary: false }
+        ],
+        steps: [
+          {
+            t: "افتح برنامج «Echoo-TV-Installer.exe» على الكمبيوتر",
+            b: "بعد تحميل الملف، اضغط عليه مرتين ليفتح.<br><b>انتبه:</b> إذا ظهرت لك شاشة زرقاء من ويندوز مكتوب فيها <b>Windows protected your PC</b> لا تخاف! اضغط على كلمة <b>More info (معلومات إضافية)</b> الصغيرة، وبعدها اضغط زر <b>Run anyway (التشغيل على أي حال)</b>.",
+            mockup: `<div class="tv-screen"><div class="tv-screen-head"><span>🛡️ رسالة حماية Windows (طبيعية جداً)</span></div><div class="tv-row"><span>1. اضغط على:</span><span class="key-cap">More info</span></div><div class="tv-row"><span>2. ثم اضغط على:</span><span class="switch-pill">Run anyway ✅</span></div></div>`
+          },
+          {
+            t: "صوّر أو احفظ رقم «IP الكمبيوتر» الظاهر في أعلى البرنامج",
+            b: "أول ما يفتح البرنامج على الكمبيوتر، رح تشوف فوق رقم مكتوب جنبه <b>Your PC IP / IP جهازك</b> (مثال: <span class='key-cap'>192.168.1.15</span>). صوّره بموبايلك لأنك رح تكتبه على شاشة التلفزيون بعد شوي.",
+            note: "💡 تأكد إن الكمبيوتر وشاشة سامسونج شابكين على <b>نفس راوتر الواي فاي</b> في البيت."
+          },
+          {
+            t: "على شاشة سامسونج: افتح قائمة «Apps (التطبيقات)»",
+            b: "امسك ريموت سامسونج، اضغط زر البيت <b>🏠</b>، تحرّك بالأسهم لحد كلمة <b>Apps (التطبيقات)</b> واضغط <b>OK</b>.<br><b>مهم:</b> خليك واقف جوا صفحة Apps الرئيسية (لا تفتح أي تطبيق).",
+            mockup: `<span class="key-cap">🏠 Home</span> ⬅️ <span class="key-cap">Apps (التطبيقات)</span> ⬅️ <span class="key-cap">OK</span>`
+          },
+          {
+            t: "اكتب الأرقام السرية «1 2 3 4 5» بالريموت (للريموت العادي والسمارت)",
+            b: "وأنت واقف داخل صفحة <b>Apps</b>:<br>• <b>إذا ريموتك فيه أرقام:</b> اضغط <span class='key-cap'>1</span> <span class='key-cap'>2</span> <span class='key-cap'>3</span> <span class='key-cap'>4</span> <span class='key-cap'>5</span> ورا بعض.<br>• <b>إذا ريموتك سمارت صغير (ما فيه أرقام):</b> اضغط زر <span class='key-cap'>123</span> الموجود في أعلى الريموت -> رح تطلع لوحة أرقام على شاشة التلفزيون -> اختار بالأسهم <b>1</b> ثم <b>2</b> ثم <b>3</b> ثم <b>4</b> ثم <b>5</b> واضغط <b>Done</b>.",
+            mockup: `<span class="key-cap">123</span> ⬅️ <span class="key-cap">1</span> <span class="key-cap">2</span> <span class="key-cap">3</span> <span class="key-cap">4</span> <span class="key-cap">5</span> ⬅️ <span class="key-cap">Done</span>`,
+            note: "💡 إذا ما فتحت نافذة بعد 12345، تأكد إنك داخل صفحة <b>Apps</b> نفسها وليس على القائمة الرئيسية."
+          },
+          {
+            t: "فعّل «Developer Mode» واكتب IP الكمبيوتر واضغط OK",
+            b: "مباشرة بعد ما تكتب 12345، رح تفتحلك نافذة على شاشة سامسونج مكتوب عليها <b>Developer mode</b>:<br>1) حوّل الزر من OFF إلى <b>ON 🟢</b>.<br>2) انزل لخانة <b>Host PC IP</b> واكتب رقم الـ IP اللي صوّرته من الكمبيوتر في الخطوة 2 (مع النقاط مثل <code>192.168.1.15</code>).<br>3) اضغط <b>OK</b>.",
+            mockup: `<div class="tv-screen"><div class="tv-screen-head"><span>📺 نافذة شاشة سامسونج</span><span class="tv-red-badge">DEVELOPER MODE</span></div><div class="tv-row"><span>Developer mode</span><span class="switch-pill">ON 🟢</span></div><div class="tv-row"><span>Host PC IP</span><span class="key-cap">192.168.1.15</span></div><div class="tv-row"><span>الحفظ</span><span class="key-cap">OK</span></div></div>`
+          },
+          {
+            t: "أعد تشغيل شاشة سامسونج بالكامل (أهم خطوة — لا تتجاهلها!)",
+            b: "الإطفاء العادي بضغطة وحدة على الريموت <b>ما يكفي أبداً!</b> لازم تعيد تشغيل الشاشة بالكامل:<br>• <b>أضمن طريقة:</b> افصل سلك كهرباء شاشة سامسونج من الفيش لمدة <b>10 ثواني</b> ورجّع اشبكه وشغّل الشاشة.<br>• <b>أو بالريموت:</b> اضغط زر الباور <b>ضغطة طويلة مستمرة 5 ثواني</b> حتى تطفي الشاشة ويظهر شعار <b>SAMSUNG</b> من جديد.",
+            mockup: `<div class="tv-screen"><div class="tv-screen-head"><span>✅ كيف تتأكد إن وضع المطور اشتغل صح؟</span></div><div class="tv-row"><span>ادخل Apps رح تشوف فوق بالأحمر:</span><span class="tv-red-badge">DEVELOPER MODE</span></div></div>`,
+            warn: "⚠️ 90% من المشاكل سببها إن المستخدم طفى الشاشة ضغطة سريعة وما فصل الكهرباء 10 ثواني!"
+          },
+          {
+            t: "ارجع للكمبيوتر واضغط التثبيت المباشر (3 أزرار بالترتيب) 🚀",
+            b: "الآن ارجع لبرنامج <b>Echoo-TV-Installer.exe</b> على الكمبيوتر واتبع الأزرار الثلاثة بالترتيب:<br>1) اضغط <b>🔍 بحث عن الشاشات</b> واختر شاشة Samsung (أو اكتب IP الشاشة من إعدادات الشبكة بالتلفزيون)، ثم اضغط <b>🔍 فحص وضع المطور (26101)</b> — لازم يعطيك <b>✅ أخضر</b>.<br>2) اضغط <b>🔑 1. تسجيل دخول بحساب سامسونج</b> -> رح تفتح صفحة سامسونج الرسمية -> سجّل بأي حساب سامسونج مجاني ووافق.<br>3) اضغط <b>🚀 2. توقيع وتثبيت على Samsung الآن</b> وانتظر 15 ثانية حتى تطلعلك رسالة <b>تم التثبيت بنجاح 🎉</b>!",
+            warn: "⚠️ إذا أعطاك الفحص (26101) ❌ أحمر: تأكد إنك فصلت كهرباء التلفزيون 10 ثواني بالخطوة 6، وإن رقم IP الكمبيوتر في الخطوة 5 مكتوب بدون أي غلط."
+          },
+          {
+            t: "افتح Echoo IPTV وثبّته على الشاشة الرئيسية للأبد 🎉",
+            b: "على شاشة سامسونج: اضغط <b>🏠 Home</b> -> ادخل <b>Apps</b> -> انزل لآخر الصفحة رح تلاقي أيقونة <b>Echoo IPTV</b>!<br>اضغط على أيقونة <b>Echoo IPTV</b> ضغطة طويلة بالريموت (ثانيتين) واختر <b>Add to Home (إضافة للشاشة الرئيسية)</b> عشان تكون قدامك مباشرة كل مرة تفتح التلفزيون."
+          }
+        ]
+      },
+      vidaa: {
+        dlTitle: "⚡ أسهل طريقة في العالم — بدون كمبيوتر وبدون موبايل!",
+        dlSub: "شاشات Hisense و Toshiba (نظام VIDAA) بتثبت التطبيق مباشرة من الشاشة نفسها بدقيقة:",
+        dlBtns: [
+          { label: "🌐 فتح رابط تثبيت VIDAA", url: BASE + "vidaa.html", primary: true }
+        ],
+        steps: [
+          {
+            t: "افتح المتصفح (Browser) على شاشة التلفزيون",
+            b: "اضغط زر البيت <b>🏠</b> في الريموت، وابحث عن أيقونة <b>المتصفح (Browser)</b> وافتحها."
+          },
+          {
+            t: "اكتب هذا الرابط في شريط العنوان بالأعلى واضغط Enter",
+            b: "انسخ أو اكتب الرابط التالي حرفياً في خانة العنوان بالمتصفح (وليس في بحث جوجل):",
+            copy: BASE + "vidaa.html"
+          },
+          {
+            t: "اضغط زر «تثبيت Echoo IPTV على الشاشة الآن»",
+            b: "أول ما تفتح الصفحة، رح تشوف زر أحمر كبير مكتوب عليه <b>🚀 تثبيت Echoo IPTV على الشاشة الآن</b> — اضغط عليه OK بالريموت.",
+            mockup: `<span class="switch-pill" style="background:rgba(229,9,20,0.25);border-color:#E50914;color:#fff;">🚀 تثبيت Echoo IPTV على الشاشة الآن</span>`
+          },
+          {
+            t: "مبروك! الأيقونة صارت ثابتة في تطبيقات الشاشة 🎉",
+            b: "ارجع للقائمة الرئيسية للشاشة (<b>My Apps</b>)، رح تلاقي أيقونة <b>Echoo IPTV</b> الرسمية جاهزة للأبد بدون ما تحتاج تفتح المتصفح مرة ثانية!"
+          }
+        ]
+      },
+      android: {
+        dlTitle: "📥 تحميل تطبيق Echoo IPTV الرسمي لشاشات الأندرويد",
+        dlSub: "مخصص لشاشات Sony, TCL, Xiaomi, Philips, Google TV, Android TV Box, Amazon Fire TV Stick:",
+        dlBtns: [
+          { label: "🤖 تحميل ملف Android TV APK", url: APK_URL, primary: true }
+        ],
+        steps: [
+          {
+            t: "حمّل تطبيق «Downloader» من متجر الشاشة",
+            b: "افتح متجر التطبيقات <b>Google Play</b> (أو Amazon Appstore على Fire TV)، ابحث عن كلمة <b>Downloader</b> (أيقونته برتقالية)، واضغط تثبيت.",
+            mockup: `<span class="key-cap">Google Play</span> ⬅️ <span class="key-cap">🔍 Downloader</span> ⬅️ <span class="switch-pill">Install</span>`
+          },
+          {
+            t: "افتح Downloader واكتب رابط التحميل",
+            b: "افتح تطبيق <b>Downloader</b>، وافق على الأذونات (Allow)، وبعدين في خانة <b>Enter a URL</b> اكتب الرابط التالي واضغط <b>Go</b>:",
+            copy: APK_URL
+          },
+          {
+            t: "اسمح بالتثبيت واضغط Install",
+            b: "بعد ما يخلص التحميل، لو طلعت رسالة «غير مسموح بالتثبيت من مصادر غير معروفة»: اضغط <b>Settings (الإعدادات)</b> -> فعّل <b>Downloader ON 🟢</b> -> ارجع واضغط <b>Install (تثبيت)</b>."
+          },
+          {
+            t: "افتح Echoo IPTV وأدخل كود التفعيل 🎉",
+            b: "مبروك! افتح تطبيق <b>Echoo IPTV</b> وأدخل كود التفعيل الخاص بك واستمتع بجميع القنوات والأفلام والمسلسلات والأنمي والدراما القصيرة!"
+          }
+        ]
+      }
+    },
+    actTitle: "🔑 بعد التثبيت: كيف تفعّل اشتراكك وتستخدم الريموت؟",
+    actHtml: `
+      <ol style="padding:0 20px;color:#e2e8f0;font-size:15px;line-height:2;">
+        <li>افتح تطبيق <b>Echoo IPTV</b> من قائمة تطبيقات الشاشة.</li>
+        <li>في خانة <b>Active Code (كود التفعيل)</b>، اكتب الكود اللي استلمته منا واضغط <b>تفعيل / Activate</b>.</li>
+        <li>لتغيير لغة التطبيق (عربي / إنجليزي / فرنسي / إسباني): ادخل على <b>الإعدادات (Settings)</b> واختر اللغة اللي بتحبها.</li>
+        <li><b>ميزة رهيبة:</b> أي تحديث جديد للتصميم أو الأفلام أو الأقسام بيوصلك <b>تلقائياً</b> أول ما تفتح التطبيق بدون ما تعيد التثبيت أبداً!</li>
+      </ol>
+    `,
+    remotes: [
+      { k: "⬆️ ⬇️ ⬅️ ➡️ الأسهم", v: "للتنقل بين القنوات والأقسام والأفلام" },
+      { k: "🆗 زر OK / Enter", v: "لفتح القسم أو تشغيل القناة والفيلم" },
+      { k: "🔙 زر Back / Return", v: "للرجوع للخلف أو إغلاق المشغل" },
+      { k: "🔢 الأرقام 0 - 9", v: "للانتقال السريع لأي رقم قناة مباشرة" }
+    ],
+    faqTitle: "❓ حلول سريعة لأشهر الأسئلة والمشاكل",
+    faqs: [
+      { q: "ضغطت بحث عن الشاشات في المثبّت وما طلعت شاشتي؟", a: "تأكد من شغلتين: 1) التلفزيون والموبايل/الكمبيوتر متصلين على <b>نفس شبكة الواي فاي</b> (اطفي 4G/5G على الموبايل). 2) الشاشة شغالة ومفتوحة على القائمة الرئيسية (أو على Developer Mode). لو ما ظهرت، بتقدر تكتب رقم IP التلفزيون يدوياً من إعدادات الشبكة في الشاشة." },
+      { q: "ريموت سامسونج عندي صغير وما فيه أرقام عشان أكتب 12345!", a: "بسيطة جداً! اضغط على زر <b>123</b> (أو زر الألوان/الأرقام) الموجود في ريموت سامسونج، رح تطلعلك لوحة أرقام على الشاشة نفسها، اختار منها بالأسهم 1 ثم 2 ثم 3 ثم 4 ثم 5 واضغط Done." },
+      { q: "الكمبيوتر (ويندوز) طلع تحذير أزرق ومنع فتح Echoo-TV-Installer.exe!", a: "هذا طبيعي في ويندوز لأي برنامج جديد. اضغط على كلمة <b>More info (معلومات إضافية)</b> الصغيرة، وبعدها رح يظهر زر <b>Run anyway (التشغيل على أي حال)</b> — اضغط عليه ورح يشتغل فوراً." },
+      { q: "على شاشة LG التطبيق طالع كبير زيادة أو الشاشة قديمة وبطيئة؟", a: "في برنامج المثبّت، قبل ما تضغط تثبيت على LG، اختار دقة <b>720p</b> بدل 1080p وأعد التثبيت — رح يصير خفيف وسريع ومقاسه مضبوط 100%." },
+      { q: "هل أحتاج أحذف التطبيق وأعيد تثبيته لما ينزل تحديث جديد؟", a: "لا أبداً! تطبيق Echoo يتحدث <b>تلقائياً من السيرفر</b>، كل ما عليك تسكر التطبيق وتفتحه وبتلاقي أحدث نسخة جاهزة." }
+    ]
+  },
+  en: {
+    dir: "ltr",
+    title: "Echoo IPTV — Super Easy Step-by-Step Smart TV Guide",
+    sub: "Just pick your TV brand below and follow each numbered step. Tick ✅ as you go — takes under 2 minutes!",
+    golden: "<b>Important Rule Before You Start:</b> Your TV and your Phone/PC MUST be connected to the <b>exact same Wi-Fi router</b>. Turn off mobile 4G/5G while installing!",
+    picker: "👇 Step 0: Tap your TV brand to show ONLY your exact steps:",
+    doneBtn: "Completed ✅",
+    markBtn: "Mark done",
+    copied: "Copied to clipboard! ✅",
+    copyTxt: "📋 Copy",
+    brands: {
+      lg: {
+        dlTitle: "📥 Download the Official Installer on your Android Phone or Windows PC",
+        dlSub: "You only need ONE of these:",
+        dlBtns: [
+          { label: "📱 Android Installer (APK)", url: BASE + "Echoo-TV-Installer.apk", primary: true },
+          { label: "💻 Windows Installer (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true },
+          { label: "📦 Direct LG File (.ipk)", url: BASE + "EchooTV-LG.ipk", primary: false }
+        ],
+        steps: [
+          { t: "Install «Developer Mode» on your LG TV", b: "Press <b>🏠 Home</b> on your LG remote, open <b>Apps / LG Content Store</b>, search for <b>Developer Mode</b>, and install it." },
+          { t: "Open Developer Mode & Sign In", b: "Open <b>Developer Mode</b> on your LG TV and sign in with an LG Developer account (free at <b>webostv.developer.lge.com</b>)." },
+          { t: "Turn ON «Dev Mode Status» and «Key Server»", b: "Turn <b>Dev Mode Status ON</b> (your TV will reboot). Re-open Developer Mode and turn <b>Key Server ON</b>.", mockup: `<span class="switch-pill">Dev Mode Status: ON 🟢</span> <span class="switch-pill">Key Server: ON 🟢</span>` },
+          { t: "Note the 6-character «Passphrase» on TV", b: "Keep the Developer Mode screen open and note the <b>Passphrase</b> shown on the left (e.g. <span class='key-cap'>A4K9P2</span>)." },
+          { t: "Scan & Pair in Echoo TV Installer", b: "Open <b>Echoo TV Installer</b> on your phone or PC, tap <b>Auto-Scan TVs</b>, select your LG TV, and press <b>Accept</b> on your TV screen." },
+          { t: "Enter Passphrase & Click Install 🚀", b: "Type the exact <b>Passphrase</b> into the installer and click <b>🚀 Install Echoo IPTV on LG TV</b>. Done in 5 seconds!" }
+        ]
+      },
+      samsung: {
+        dlTitle: "📥 Download the Official Windows Installer",
+        dlSub: "Installs directly on Samsung Tizen TVs over Wi-Fi with zero external tools:",
+        dlBtns: [
+          { label: "💻 Windows Installer (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true },
+          { label: "📦 Direct Samsung File (.wgt)", url: BASE + "EchooTV-Samsung.wgt", primary: false }
+        ],
+        steps: [
+          { t: "Open Echoo-TV-Installer.exe & Note Your PC IP", b: "Run the installer on Windows (if SmartScreen appears, click <b>More info → Run anyway</b>) and note <b>Your PC IP</b> shown at the top." },
+          { t: "Open Apps & Press 1 2 3 4 5 on Remote", b: "On Samsung TV, go to <b>Apps</b> and press <span class='key-cap'>1</span> <span class='key-cap'>2</span> <span class='key-cap'>3</span> <span class='key-cap'>4</span> <span class='key-cap'>5</span>. (On a smart remote without numbers, press the <b>123</b> button first!)" },
+          { t: "Enable Developer Mode & Enter PC IP", b: "Switch <b>Developer Mode ON</b>, enter your PC IP address, and click <b>OK</b>." },
+          { t: "Fully Reboot Your Samsung TV", b: "Hold the remote Power button for 5 seconds until the Samsung logo reappears (or unplug TV power for 10 seconds)." },
+          { t: "Sign In & Click Install 🚀", b: "Back on Windows: click <b>Check Dev Mode (26101)</b> → click <b>🔑 1. Sign in with Samsung Account</b> → click <b>🚀 2. Sign &amp; Install on Samsung Now</b>!" }
+        ]
+      },
+      vidaa: {
+        dlTitle: "⚡ Zero PC / Phone Needed — Install Directly on TV!",
+        dlSub: "For Hisense & Toshiba VIDAA Smart TVs:",
+        dlBtns: [{ label: "🌐 Open VIDAA Installer Page", url: BASE + "vidaa.html", primary: true }],
+        steps: [
+          { t: "Open the Browser app on your VIDAA TV", b: "Press <b>🏠 Home</b> and open <b>Browser</b>." },
+          { t: "Type this URL in the address bar", b: "Enter this exact link:", copy: BASE + "vidaa.html" },
+          { t: "Click «Install Echoo IPTV on TV Now»", b: "Press OK on the red Install button. The official <b>Echoo IPTV</b> icon will be permanently added to My Apps!" }
+        ]
+      },
+      android: {
+        dlTitle: "📥 Official Echoo IPTV Android TV APK",
+        dlSub: "For Sony, TCL, Xiaomi, Google TV, Android TV Box & Amazon Fire TV Stick:",
+        dlBtns: [{ label: "🤖 Download Android APK", url: APK_URL, primary: true }],
+        steps: [
+          { t: "Install «Downloader» from Play Store / Amazon Store", b: "Search for <b>Downloader</b> (orange icon) and install it." },
+          { t: "Open Downloader & Enter the APK Link", b: "Enter this URL and press <b>Go</b>:", copy: APK_URL },
+          { t: "Allow Unknown Sources & Install", b: "Allow install permission if prompted, tap <b>Install</b>, open <b>Echoo IPTV</b>, and enter your Active Code!" }
+        ]
+      }
+    },
+    actTitle: "🔑 After Installing: Activation & Remote Controls",
+    actHtml: `<ol style="padding:0 20px;color:#e2e8f0;font-size:15px;line-height:2;"><li>Open <b>Echoo IPTV</b> from your TV Apps.</li><li>Enter your <b>Active Code</b> and press <b>Activate</b>.</li><li>Change language anytime in <b>Settings</b> (AR / EN / FR / ES).</li><li>All future updates happen <b>automatically</b> — never reinstall!</li></ol>`,
+    remotes: [
+      { k: "⬆️ ⬇️ ⬅️ ➡️ Arrows", v: "Navigate categories, channels & movies" },
+      { k: "🆗 OK / Enter", v: "Select & play" },
+      { k: "🔙 Back / Return", v: "Go back or close player" },
+      { k: "🔢 Digits 0 - 9", v: "Direct channel number zapping" }
+    ],
+    faqTitle: "❓ Quick Troubleshooting",
+    faqs: [
+      { q: "Auto-Scan didn't find my TV?", a: "Make sure your TV and phone/PC are on the exact same Wi-Fi router (turn off 4G/5G) and the TV is powered on." },
+      { q: "Samsung remote has no number keys for 12345?", a: "Press the <b>123</b> button on the Samsung Smart Remote to open the on-screen number pad, then press 1-2-3-4-5." },
+      { q: "Windows SmartScreen blocked the .exe?", a: "Click <b>More info</b>, then click <b>Run anyway</b>. The installer is 100% safe." }
+    ]
+  },
+  fr: {
+    dir: "ltr",
+    title: "Echoo IPTV — Guide d’installation Smart TV Étape par Étape",
+    sub: "Choisissez la marque de votre TV ci-dessous et suivez chaque étape numérotée en 2 minutes.",
+    golden: "<b>Règle importante :</b> Votre TV et votre téléphone/PC doivent être sur le <b>même réseau Wi-Fi</b> (désactivez la 4G/5G pendant l’installation).",
+    picker: "👇 Choisissez votre marque de TV :",
+    doneBtn: "Fait ✅",
+    markBtn: "Valider",
+    copied: "Copié ! ✅",
+    copyTxt: "📋 Copier",
+    brands: {
+      lg: {
+        dlTitle: "📥 Téléchargez l’installateur sur Android ou Windows",
+        dlSub: "Un seul suffit :",
+        dlBtns: [
+          { label: "📱 Installateur Android (APK)", url: BASE + "Echoo-TV-Installer.apk", primary: true },
+          { label: "💻 Installateur Windows (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true }
+        ],
+        steps: [
+          { t: "Installez «Developer Mode» sur votre TV LG", b: "Ouvrez <b>Apps</b> sur votre TV LG, cherchez <b>Developer Mode</b> et installez-le." },
+          { t: "Connectez-vous et activez Dev Mode Status + Key Server", b: "Connectez-vous dans Developer Mode, activez <b>Dev Mode Status (ON)</b> (redémarrage TV), puis activez <b>Key Server (ON)</b>." },
+          { t: "Notez le code «Passphrase» affiché sur la TV", b: "Gardez l’écran ouvert et notez le code <b>Passphrase</b> à 6 caractères." },
+          { t: "Lancez Echoo TV Installer et cliquez sur Installer 🚀", b: "Scannez la TV, acceptez sur la TV, entrez le <b>Passphrase</b> et cliquez sur <b>Installer Echoo IPTV</b> !" }
+        ]
+      },
+      samsung: {
+        dlTitle: "📥 Téléchargez l’installateur Windows",
+        dlSub: "Installation directe sur Samsung Tizen via Wi-Fi :",
+        dlBtns: [{ label: "💻 Installateur Windows (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true }],
+        steps: [
+          { t: "Ouvrez Echoo-TV-Installer.exe et notez votre IP", b: "Notez l’adresse <b>IP</b> affichée en haut du programme." },
+          { t: "Sur Samsung TV : Apps → tapez 1 2 3 4 5", b: "Appuyez sur le bouton <b>123</b> si votre télécommande n’a pas de chiffres, puis tapez <span class='key-cap'>1 2 3 4 5</span>." },
+          { t: "Activez le Mode Développeur, entrez votre IP et redémarrez la TV", b: "Activez <b>ON</b>, saisissez votre IP, cliquez OK, puis redémarrez complètement la TV." },
+          { t: "Connectez votre compte Samsung et cliquez sur Installer 🚀", b: "Dans l’installateur Windows : vérifiez le port 26101, connectez-vous à Samsung et cliquez sur <b>Installer</b>." }
+        ]
+      },
+      vidaa: {
+        dlTitle: "⚡ Installation directe sans PC ni téléphone",
+        dlSub: "Pour TV Hisense & Toshiba VIDAA :",
+        dlBtns: [{ label: "🌐 Ouvrir la page VIDAA", url: BASE + "vidaa.html", primary: true }],
+        steps: [
+          { t: "Ouvrez le Navigateur sur la TV", b: "Saisissez ce lien exact :", copy: BASE + "vidaa.html" },
+          { t: "Cliquez sur «Installer Echoo IPTV»", b: "L’icône Echoo IPTV s’installe définitivement dans Mes Applications !" }
+        ]
+      },
+      android: {
+        dlTitle: "📥 Application Officielle Android TV",
+        dlSub: "Sony, TCL, Xiaomi, Google TV, Fire TV Stick :",
+        dlBtns: [{ label: "🤖 Télécharger APK", url: APK_URL, primary: true }],
+        steps: [
+          { t: "Installez «Downloader» depuis Google Play", b: "Ouvrez Downloader et saisissez ce lien :", copy: APK_URL },
+          { t: "Installez et entrez votre Code d’activation", b: "Autorisez les sources inconnues, installez Echoo IPTV et connectez-vous !" }
+        ]
+      }
+    },
+    actTitle: "🔑 Activation & Télécommande",
+    actHtml: `<ol style="padding:0 20px;color:#e2e8f0;font-size:15px;line-height:2;"><li>Ouvrez <b>Echoo IPTV</b> et saisissez votre <b>Code d’activation</b>.</li><li>Changez la langue dans <b>Paramètres</b> à tout moment.</li><li>Toutes les mises à jour sont <b>automatiques</b> !</li></ol>`,
+    remotes: [
+      { k: "⬆️ ⬇️ ⬅️ ➡️ Flèches", v: "Naviguer" },
+      { k: "🆗 OK", v: "Valider / Lire" },
+      { k: "🔙 Retour", v: "Revenir / Fermer" }
+    ],
+    faqTitle: "❓ Problèmes fréquents",
+    faqs: [
+      { q: "Ma TV n’apparaît pas dans le scan ?", a: "Vérifiez que la TV et le téléphone/PC sont sur le même Wi-Fi." },
+      { q: "Windows bloque le fichier .exe ?", a: "Cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>." }
+    ]
+  },
+  es: {
+    dir: "ltr",
+    title: "Echoo IPTV — Guía Fácil Paso a Paso para Smart TV",
+    sub: "Elige la marca de tu televisor y sigue cada paso numerado en menos de 2 minutos.",
+    golden: "<b>Regla clave:</b> Tu TV y tu móvil/PC deben estar en el <b>mismo Wi-Fi</b> (desactiva 4G/5G durante la instalación).",
+    picker: "👇 Elige la marca de tu televisor:",
+    doneBtn: "Listo ✅",
+    markBtn: "Marcar hecho",
+    copied: "¡Copiado! ✅",
+    copyTxt: "📋 Copiar",
+    brands: {
+      lg: {
+        dlTitle: "📥 Descarga el Instalador en Android o Windows",
+        dlSub: "Solo necesitas uno:",
+        dlBtns: [
+          { label: "📱 Instalador Android (APK)", url: BASE + "Echoo-TV-Installer.apk", primary: true },
+          { label: "💻 Instalador Windows (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true }
+        ],
+        steps: [
+          { t: "Instala «Developer Mode» en tu TV LG", b: "Abre <b>Apps</b> en tu TV LG, busca <b>Developer Mode</b> e instálalo." },
+          { t: "Inicia sesión y activa Dev Mode Status + Key Server", b: "Activa <b>Dev Mode Status (ON)</b> (la TV se reiniciará) y luego activa <b>Key Server (ON)</b>." },
+          { t: "Anota el código «Passphrase»", b: "Verás un código de 6 caracteres en pantalla." },
+          { t: "Abre Echoo TV Installer e instala 🚀", b: "Busca la TV, pulsa <b>Aceptar</b> en la TV, escribe el <b>Passphrase</b> y pulsa <b>Instalar Echoo IPTV</b>." }
+        ]
+      },
+      samsung: {
+        dlTitle: "📥 Descarga el Instalador para Windows",
+        dlSub: "Instalación directa en Samsung Tizen por Wi-Fi:",
+        dlBtns: [{ label: "💻 Instalador Windows (EXE)", url: BASE + "Echoo-TV-Installer.exe", primary: true }],
+        steps: [
+          { t: "Abre Echoo-TV-Installer.exe y anota tu IP", b: "Si Windows muestra aviso, pulsa <b>Más información → Ejecutar de todas formas</b>." },
+          { t: "En Samsung TV: Apps → pulsa 1 2 3 4 5", b: "Si tu mando no tiene números, pulsa el botón <b>123</b> primero y marca <span class='key-cap'>1 2 3 4 5</span>." },
+          { t: "Activa Modo Desarrollador, pon tu IP y reinicia la TV", b: "Pon <b>ON</b>, introduce tu IP y reinicia completamente el televisor." },
+          { t: "Inicia sesión con Samsung e instala 🚀", b: "En Windows verifica el puerto 26101, inicia sesión en Samsung y pulsa <b>Instalar</b>." }
+        ]
+      },
+      vidaa: {
+        dlTitle: "⚡ Directo en tu TV sin PC ni móvil",
+        dlSub: "Para Hisense y Toshiba VIDAA:",
+        dlBtns: [{ label: "🌐 Abrir página VIDAA", url: BASE + "vidaa.html", primary: true }],
+        steps: [
+          { t: "Abre el Navegador en tu TV", b: "Escribe este enlace exacto:", copy: BASE + "vidaa.html" },
+          { t: "Pulsa «Instalar Echoo IPTV»", b: "El icono oficial quedará guardado en tus aplicaciones para siempre." }
+        ]
+      },
+      android: {
+        dlTitle: "📥 APK Oficial para Android TV",
+        dlSub: "Sony, TCL, Xiaomi, Google TV, Fire TV Stick:",
+        dlBtns: [{ label: "🤖 Descargar APK", url: APK_URL, primary: true }],
+        steps: [
+          { t: "Instala «Downloader» desde la tienda", b: "Ábrelo e introduce este enlace:", copy: APK_URL },
+          { t: "Instala y activa con tu código", b: "Permite orígenes desconocidos, instala Echoo IPTV e introduce tu Código de Activación." }
+        ]
+      }
+    },
+    actTitle: "🔑 Activación y Mando",
+    actHtml: `<ol style="padding:0 20px;color:#e2e8f0;font-size:15px;line-height:2;"><li>Abre <b>Echoo IPTV</b> e introduce tu <b>Código de Activación</b>.</li><li>Cambia el idioma en <b>Ajustes</b> cuando quieras.</li><li>¡Todas las actualizaciones son <b>automáticas</b>!</li></ol>`,
+    remotes: [
+      { k: "⬆️ ⬇️ ⬅️ ➡️ Flechas", v: "Navegar" },
+      { k: "🆗 OK", v: "Reproducir" },
+      { k: "🔙 Atrás", v: "Volver / Cerrar" }
+    ],
+    faqTitle: "❓ Preguntas Frecuentes",
+    faqs: [
+      { q: "¿No aparece mi TV al buscar?", a: "Comprueba que la TV y tu móvil/PC estén en el mismo Wi-Fi." },
+      { q: "¿Windows bloquea el archivo .exe?", a: "Pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>." }
+    ]
+  }
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(DATA[curLang].copied));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast(DATA[curLang].copied);
+  }
+}
+
+function toggleStep(el) {
+  const card = el.closest(".step-card");
+  card.classList.toggle("done");
+  const isDone = card.classList.contains("done");
+  el.textContent = isDone ? DATA[curLang].doneBtn : DATA[curLang].markBtn;
+}
+
+function render() {
+  const d = DATA[curLang];
+  document.documentElement.lang = curLang;
+  document.documentElement.dir = d.dir;
+  document.querySelectorAll(".lbtn").forEach(b => b.classList.toggle("active", b.dataset.l === curLang));
+  document.querySelectorAll(".brand-btn").forEach(b => b.classList.toggle("active", b.dataset.b === curBrand));
+
+  document.getElementById("gTitle").textContent = d.title;
+  document.getElementById("gSub").textContent = d.sub;
+  document.getElementById("goldenText").innerHTML = d.golden;
+  document.getElementById("pickerLabel").textContent = d.picker;
+
+  // Top Quick-Download Bar (APK + EXE + Samsung + LG + VIDAA all visible right at the top!)
+  document.getElementById("heroDownloads").innerHTML = `
+    <a class="btn" href="${BASE}Echoo-TV-Installer.apk" target="_blank">📱 ${curLang === "ar" ? "مثبّت الموبايل (Android APK)" : "Android Installer (APK)"}</a>
+    <a class="btn" href="${BASE}Echoo-TV-Installer.exe" target="_blank">💻 ${curLang === "ar" ? "مثبّت الكمبيوتر (Windows EXE)" : "Windows Installer (EXE)"}</a>
+    <a class="btn btn-sec" href="${BASE}EchooTV-Samsung.wgt" target="_blank">📺 Samsung (.wgt)</a>
+    <a class="btn btn-sec" href="${BASE}EchooTV-LG.ipk" target="_blank">📺 LG (.ipk)</a>
+    <a class="btn btn-sec" href="${BASE}vidaa.html" target="_blank">📺 Hisense / Toshiba (VIDAA)</a>
+  `;
+
+  // Render ALL 4 TV brands clearly on the page (Samsung, LG, Hisense/Toshiba, Android TV) so nothing is hidden!
+  const brandOrder = [
+    { key: "samsung", titleAr: "1️⃣ شاشات Samsung Smart TV (Tizen)", titleEn: "1️⃣ Samsung Smart TV (Tizen)" },
+    { key: "lg",      titleAr: "2️⃣ شاشات LG Smart TV (webOS)",     titleEn: "2️⃣ LG Smart TV (webOS)" },
+    { key: "vidaa",   titleAr: "3️⃣ شاشات Hisense و Toshiba (VIDAA OS)", titleEn: "3️⃣ Hisense & Toshiba (VIDAA OS)" },
+    { key: "android", titleAr: "4️⃣ شاشات Android TV / Google TV / Sony / TCL / Fire TV", titleEn: "4️⃣ Android TV / Google TV / Sony / TCL / Fire TV" }
+  ];
+
+  document.getElementById("brandContainer").innerHTML = brandOrder.map((bo) => {
+    const bd = d.brands[bo.key];
+    const heading = curLang === "ar" ? bo.titleAr : bo.titleEn;
+    return `
+      <section id="sec-${bo.key}" style="scroll-margin-top:20px;margin-bottom:34px;">
+        <h2 style="font-size:22px;font-weight:900;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--accent);padding-bottom:8px;">
+          ${heading}
+        </h2>
+        <div class="dl-box">
+          <div>
+            <h3>${bd.dlTitle}</h3>
+            <p>${bd.dlSub}</p>
+          </div>
+          <div class="dl-actions">
+            ${bd.dlBtns.map(b => `<a class="btn ${b.primary ? "" : "btn-sec"}" href="${b.url}" target="_blank">${b.label}</a>`).join("")}
+          </div>
+        </div>
+        <div class="steps-list">
+          ${bd.steps.map((s, i) => `
+            <div class="step-card">
+              <div class="step-top">
+                <div class="step-left">
+                  <div class="step-num">${i + 1}</div>
+                  <div class="step-title">${s.t}</div>
+                </div>
+                <button type="button" class="check-btn" onclick="toggleStep(this)">${d.markBtn}</button>
+              </div>
+              <div class="step-body">${s.b}</div>
+              ${s.mockup ? `<div class="mockup">${s.mockup}</div>` : ""}
+              ${s.copy ? `
+                <div class="copy-wrap">
+                  <span class="copy-code">${s.copy}</span>
+                  <button type="button" class="copy-btn" onclick="copyText('${s.copy}')">${d.copyTxt}</button>
+                </div>
+              ` : ""}
+              ${s.note ? `<div class="note">${s.note}</div>` : ""}
+              ${s.warn ? `<div class="warn-note">${s.warn}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  }).join("");
+
+  document.getElementById("actTitle").textContent = d.actTitle;
+  document.getElementById("actBody").innerHTML = d.actHtml;
+  document.getElementById("remoteGrid").innerHTML = d.remotes.map(r => `<div class="remote-item"><strong>${r.k}</strong><span>${r.v}</span></div>`).join("");
+
+  document.getElementById("faqTitle").textContent = d.faqTitle;
+  document.getElementById("faqList").innerHTML = d.faqs.map(f => `<details class="faq"><summary>${f.q}</summary><p>${f.a}</p></details>`).join("");
+}
+
+function setLang(l) { curLang = l; render(); }
+function setBrand(b) {
+  curBrand = b;
+  document.querySelectorAll(".brand-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.b === b));
+  const el = document.getElementById("sec-" + b);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echoo IPTV — Hisense & Toshiba VIDAA Installer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: radial-gradient(circle at top, #181a24 0%, #050609 70%); color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { width: 580px; max-width: 96vw; background: rgba(17,20,30,0.95); border: 2px solid #E50914; border-radius: 24px; padding: 34px; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,0.8); }
+  .logo { max-height: 76px; margin-bottom: 16px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  .sub { color: #94a3b8; font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+  .langs { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+  .lbtn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12.5px; }
+  .lbtn.active { background: #E50914; color: #0b0c0f; border-color: #E50914; }
+  .btn { width: 100%; background: #E50914; color: #fff; border: none; padding: 16px 26px; border-radius: 999px; font-size: 17px; font-weight: 900; cursor: pointer; margin-bottom: 12px; }
+  .btn:focus, .btn:hover { outline: 3px solid #fff; transform: scale(1.02); }
+  .btn-sec { background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; padding: 12px 20px; }
+  #msg { margin-top: 14px; padding: 12px; border-radius: 12px; background: #080a10; font-size: 14px; color: #38bdf8; min-height: 46px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="https://resellers.echoo8779.workers.dev/smarttv/logo.png" alt="Echoo IPTV">
+    <div class="langs">
+      <button class="lbtn active" data-l="ar" onclick="setL('ar')">العربية</button>
+      <button class="lbtn" data-l="en" onclick="setL('en')">English</button>
+      <button class="lbtn" data-l="fr" onclick="setL('fr')">Français</button>
+      <button class="lbtn" data-l="es" onclick="setL('es')">Español</button>
+    </div>
+    <h1 id="tH">تثبيت Echoo IPTV على شاشة Hisense / Toshiba (VIDAA)</h1>
+    <p class="sub" id="tSub">اضغط زر التثبيت بالريموت لإضافة أيقونة Echoo IPTV رسمياً داخل قائمة تطبيقات الشاشة الرئيسية.</p>
+    <button class="btn" id="btnInst" onclick="installVidaa()">🚀 تثبيت Echoo IPTV على الشاشة الآن</button>
+    <button class="btn btn-sec" id="btnOpen" onclick="location.href='https://resellers.echoo8779.workers.dev/smarttv/index.html?tv=vidaa'">▶ فتح التطبيق مباشرة</button>
+    <div id="msg">جاهز للتثبيت — اضغط OK بالريموت على زر التثبيت.</div>
+  </div>
+<script>
+const APP_ID = "com.echoo.iptv.vidaa";
+const APP_NAME = "Echoo IPTV";
+const APP_ICON = "https://resellers.echoo8779.workers.dev/smarttv/icon.png";
+const APP_URL = "https://resellers.echoo8779.workers.dev/smarttv/index.html?tv=vidaa";
+const L = {
+  ar: { dir:'rtl', h:`تثبيت ${APP_NAME} على Hisense / Toshiba (VIDAA)`, s:`اضغط زر التثبيت بالريموت لإضافة أيقونة ${APP_NAME} رسمياً داخل قائمة تطبيقات الشاشة.`, b:`🚀 تثبيت ${APP_NAME} على الشاشة الآن`, o:'▶ فتح التطبيق مباشرة', ok:'✅ تم تثبيت التطبيق بنجاح! ستجد الأيقونة الآن في قائمة تطبيقات شاشة VIDAA الرئيسية.', noapi:'⚠️ هذه الصفحة مخصصة للتثبيت من داخل شاشة Hisense / Toshiba (نظام VIDAA). افتح هذا الرابط من الشاشة واضغط التثبيت!' },
+  en: { dir:'ltr', h:`Install ${APP_NAME} on Hisense / Toshiba (VIDAA)`, s:`Press Install with your remote to add ${APP_NAME} permanently to your VIDAA Home Screen Apps.`, b:`🚀 Install ${APP_NAME} on TV Now`, o:'▶ Launch App Directly', ok:'✅ Installed! You will now find the app icon in your VIDAA Home Screen Apps.', noapi:'⚠️ Open this link directly on your Hisense / Toshiba VIDAA TV and press Install!' },
+  fr: { dir:'ltr', h:`Installer ${APP_NAME} sur Hisense / Toshiba (VIDAA)`, s:`Appuyez sur Installer pour ajouter l’icône ${APP_NAME} dans vos applications VIDAA.`, b:`🚀 Installer ${APP_NAME} sur la TV`, o:'▶ Ouvrir l’application', ok:'✅ Installé ! L’icône est maintenant dans vos applications VIDAA.', noapi:'⚠️ Ouvrez ce lien directement sur votre TV Hisense / Toshiba VIDAA puis cliquez sur Installer !' },
+  es: { dir:'ltr', h:`Instalar ${APP_NAME} en Hisense / Toshiba (VIDAA)`, s:`Pulsa Instalar con el mando para añadir el icono de ${APP_NAME} a tus aplicaciones VIDAA.`, b:`🚀 Instalar ${APP_NAME} en la TV`, o:'▶ Abrir la aplicación', ok:'✅ ¡Instalado! Ahora encontrarás el icono en las apps de inicio de VIDAA.', noapi:'⚠️ Abre este enlace directamente en tu TV Hisense / Toshiba VIDAA y pulsa Instalar.' }
+};
+let curL = 'ar';
+function setL(l) {
+  curL = l; document.documentElement.lang = l; document.documentElement.dir = L[l].dir;
+  document.getElementById('tH').textContent = L[l].h;
+  document.getElementById('tSub').textContent = L[l].s;
+  document.getElementById('btnInst').textContent = L[l].b;
+  document.getElementById('btnOpen').textContent = L[l].o;
+  document.querySelectorAll('.lbtn').forEach(b => b.classList.toggle('active', b.dataset.l === l));
+}
+function installVidaa() {
+  const m = document.getElementById('msg');
+  try {
+    if (typeof window.Hisense_installApp === 'function') {
+      window.Hisense_installApp(APP_ID, APP_NAME, APP_ICON, APP_ICON, APP_ICON, APP_URL, 'store', function(res) {
+        m.style.color = '#34d399';
+        m.textContent = L[curL].ok;
+      });
+      m.style.color = '#34d399';
+      m.textContent = L[curL].ok;
+      return;
+    }
+  } catch(e) {
+    m.style.color = '#fb7185';
+    m.textContent = 'Error: ' + e.message;
+    return;
+  }
+  m.style.color = '#facc15';
+  m.textContent = L[curL].noapi;
+}
+document.getElementById('btnInst').focus();
+</script>
+</body>
+</html>
