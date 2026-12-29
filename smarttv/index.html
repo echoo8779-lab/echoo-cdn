@@ -4,7 +4,14 @@
 </head><body><div class="sp"></div><div>Loading Echoo IPTV...</div>
 <script>
 (function(){
-  var q = location.search ? location.search + "&v=522" : "?v=550";
-  location.replace("https://echoo8779-lab.github.io/echoo-cdn/smarttv/tv-new-es5.html" + q);
+  var q = location.search ? location.search + "&v=551" : "?v=551";
+  var ghUrl = "https://echoo8779-lab.github.io/echoo-cdn/smarttv/tv-new-es5.html" + q;
+  var fbUrl = "/smarttv/tv-new-es5.html" + q;
+  var done = false;
+  var t = setTimeout(function(){ if(!done){ done=true; location.replace(fbUrl); } }, 4000);
+  var img = new Image();
+  img.onload = function(){ if(!done){ done=true; clearTimeout(t); location.replace(ghUrl); } };
+  img.onerror = function(){ if(!done){ done=true; clearTimeout(t); location.replace(fbUrl); } };
+  img.src = "https://echoo8779-lab.github.io/echoo-cdn/smarttv/icon.png?_=" + Date.now();
 })();
 </script></body></html>
