@@ -1124,14 +1124,69 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function getHw() {
+  var _hwCache = null;
+  var _sessCache = null;
+
+  function tvCookieGet(name) {
     try {
-      var saved = JSON.parse(localStorage.getItem("echoo_tv_hw") || "null");
-      if (saved && saved.mac && saved.sn) return saved;
+      var m = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : null;
+    } catch (e) { return null; }
+  }
+  function tvCookieSet(name, val) {
+    try {
+      var exp = new Date(Date.now() + 315360000000).toUTCString();
+      var sec = (location.protocol === "https:") ? "; SameSite=Lax; Secure" : "; SameSite=Lax";
+      document.cookie = name + "=" + encodeURIComponent(val) + "; expires=" + exp + "; path=/" + sec;
     } catch (e) {}
-    var ua = (navigator.userAgent || "").toLowerCase();
-    var plat = ua.indexOf("tizen") !== -1 ? "Samsung-Tizen" : (ua.indexOf("web0s") !== -1 || ua.indexOf("webos") !== -1 ? "LG-webOS" : "SmartTV-Web");
-    var seed = plat + "|" + screen.width + "x" + screen.height + "|" + Math.random().toString(36).slice(2) + (new Date().getTime()).toString(36);
+  }
+
+  function tvIdbOpen(cb) {
+    try {
+      var idb = window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB;
+      if (!idb) { cb(null); return; }
+      var req = idb.open("EchooTV_PersistDB", 1);
+      req.onupgradeneeded = function (ev) {
+        try {
+          var db = ev.target.result;
+          if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        } catch (e) {}
+      };
+      req.onsuccess = function (ev) { cb(ev.target.result); };
+      req.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function tvIdbGet(key, cb) {
+    tvIdbOpen(function (db) {
+      if (!db) { cb(null); return; }
+      try {
+        var tx = db.transaction("kv", "readonly");
+        var req = tx.objectStore("kv").get(key);
+        req.onsuccess = function () { cb(req.result || null); };
+        req.onerror = function () { cb(null); };
+      } catch (e) { cb(null); }
+    });
+  }
+  function tvIdbSet(key, val) {
+    tvIdbOpen(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(val, key);
+      } catch (e) {}
+    });
+  }
+
+  function saveHw(hw) {
+    if (!hw || !hw.mac || !hw.sn) return;
+    _hwCache = hw;
+    var raw = JSON.stringify(hw);
+    try { localStorage.setItem("echoo_tv_hw", raw); } catch (e) {}
+    tvCookieSet("echoo_tv_hw", raw);
+    tvIdbSet("echoo_tv_hw", raw);
+  }
+
+  function buildHwFromSeed(seed, plat, exactMac) {
     var h1 = 2166136261, h2 = 305419896;
     for (var i = 0; i < seed.length; i++) {
       var c = seed.charCodeAt(i);
@@ -1139,23 +1194,70 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
       h2 = ((h2 ^ (c + i)) * 2246822519) >>> 0;
     }
     var hex = padHex(h1) + padHex(h2);
-    var hw = {
-      mac: ["02", hex.slice(0,2), hex.slice(2,4), hex.slice(4,6), hex.slice(6,8), hex.slice(8,10)].join(":"),
-      sn: "TV" + hex.slice(0, 12), model: plat, chipid: plat.toUpperCase() + "_" + hex.slice(10, 16)
+    var mac = exactMac ? String(exactMac).toUpperCase() : ["02", hex.slice(0,2), hex.slice(2,4), hex.slice(4,6), hex.slice(6,8), hex.slice(8,10)].join(":");
+    return {
+      mac: mac,
+      sn: "TV" + hex.slice(0, 12),
+      model: plat,
+      chipid: plat.toUpperCase() + "_" + hex.slice(10, 16)
     };
-    try { localStorage.setItem("echoo_tv_hw", JSON.stringify(hw)); } catch (e) {}
+  }
+
+  function getHw() {
+    if (_hwCache && _hwCache.mac && _hwCache.sn) return _hwCache;
+    try {
+      var saved = JSON.parse(localStorage.getItem("echoo_tv_hw") || "null");
+      if (saved && saved.mac && saved.sn) { saveHw(saved); return saved; }
+    } catch (e) {}
+    try {
+      var cRaw = tvCookieGet("echoo_tv_hw");
+      var cSaved = cRaw ? JSON.parse(cRaw) : null;
+      if (cSaved && cSaved.mac && cSaved.sn) { saveHw(cSaved); return cSaved; }
+    } catch (e) {}
+    var ua = (navigator.userAgent || "").toLowerCase();
+    var plat = ua.indexOf("tizen") !== -1 ? "Samsung-Tizen" : (ua.indexOf("web0s") !== -1 || ua.indexOf("webos") !== -1 ? "LG-webOS" : (ua.indexOf("vidaa") !== -1 || ua.indexOf("hisense") !== -1 ? "Hisense-VIDAA" : "SmartTV-Web"));
+    var nativeSeed = "";
+    var nativeMac = "";
+    try {
+      if (window.webapis && webapis.network && webapis.network.getMac) {
+        var m = String(webapis.network.getMac() || "").replace(/^\s+|\s+$/g, "");
+        if (/^[0-9a-fA-F:]{17}$/.test(m)) nativeMac = m.toUpperCase();
+      }
+    } catch (e) {}
+    try {
+      if (window.webapis && webapis.productinfo && webapis.productinfo.getDuid) {
+        nativeSeed = String(webapis.productinfo.getDuid() || "").replace(/^\s+|\s+$/g, "");
+      }
+    } catch (e) {}
+    try {
+      var qm = (location.search || "").match(/[?&]hw_id=([^&]+)/);
+      if (!nativeSeed && qm && qm[1]) nativeSeed = decodeURIComponent(qm[1]);
+    } catch (e) {}
+    var seed = nativeSeed || nativeMac || (plat + "|" + screen.width + "x" + screen.height + "|" + Math.random().toString(36).slice(2) + (new Date().getTime()).toString(36));
+    var hw = buildHwFromSeed(seed, plat, nativeMac);
+    saveHw(hw);
     return hw;
   }
 
   function getSession() {
+    if (_sessCache && _sessCache.code && _sessCache.username) return _sessCache;
     try {
       var raw = JSON.parse(localStorage.getItem("echoo_tv_session") || "null");
-      if (raw && raw.code && raw.username) return raw;
+      if (raw && raw.code && raw.username) { _sessCache = raw; return raw; }
+    } catch (e) {}
+    try {
+      var cRaw = tvCookieGet("echoo_tv_session");
+      var cSess = cRaw ? JSON.parse(cRaw) : null;
+      if (cSess && cSess.code && cSess.username) { saveSession(cSess); return cSess; }
     } catch (e) {}
     return null;
   }
   function saveSession(s) {
-    try { localStorage.setItem("echoo_tv_session", JSON.stringify(s)); } catch (e) {}
+    _sessCache = s || null;
+    var raw = JSON.stringify(s || null);
+    try { localStorage.setItem("echoo_tv_session", raw); } catch (e) {}
+    tvCookieSet("echoo_tv_session", raw);
+    tvIdbSet("echoo_tv_session", raw);
   }
 
   function postV6(payload, cb) {
@@ -1166,6 +1268,7 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
       mac: hw.mac, sn: hw.sn, chipid: hw.chipid, model: hw.model, firmware_ver: "4.3.0",
       mode: payload.mode || "active"
     };
+    if (payload.remember_me) body.remember_me = 1;
     var b64 = bytesToB64(xorArr(utf8Encode(JSON.stringify(body))));
     var xhr = new XMLHttpRequest();
     xhr.open("POST", API_URL, true);
@@ -1710,8 +1813,12 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
   /* ==================== LOGIN & NUMPAD ==================== */
   var codeInput = document.getElementById("code-input");
   var loginStatus = document.getElementById("login-status");
-  var hwInfo = getHw();
-  document.getElementById("login-mac").textContent = "TV MAC: " + hwInfo.mac + " · " + hwInfo.model;
+  function updateLoginMacLabel() {
+    var hi = getHw();
+    var el = document.getElementById("login-mac");
+    if (el && hi) el.textContent = "TV MAC: " + hi.mac + " · " + hi.model;
+  }
+  updateLoginMacLabel();
 
   function setLoginMsg(msg, isErr) {
     loginStatus.textContent = msg;
@@ -1737,20 +1844,21 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
     })(numKeys[ki]);
   }
 
-  function doActivate(mode, overrideCode, isRetry) {
+  function doActivate(mode, overrideCode, isRetry, silent) {
     var code = (overrideCode !== undefined ? String(overrideCode) : (codeInput.value || "")).replace(/^\s+|\s+$/g, "");
-    if (mode === "active" && !code) { setLoginMsg("Please enter your Active Code", true); return; }
-    setLoginMsg(mode === "restore" ? "Restoring subscription..." : "Activating...", false);
-    postV6({ mode: mode, code: mode === "restore" ? "restore" : code }, function (err, res) {
-      if (err) { setLoginMsg(err, true); return; }
-      if (!res || Number(res.status) !== 100) {
+    if (mode === "active" && !code) { if (!silent) setLoginMsg("Please enter your Active Code", true); return; }
+    if (!silent) setLoginMsg(mode === "restore" ? "Restoring subscription..." : "Activating...", false);
+    postV6({ mode: mode, code: mode === "restore" ? "restore" : code, remember_me: (isRetry || silent) ? 1 : 0 }, function (err, res) {
+      if (err) { if (!silent) setLoginMsg(err, true); return; }
+      var st = res ? Number(res.status) : 0;
+      if (!res || (st !== 100 && st !== 101)) {
         var msg = (res && res.message) ? String(res.message) : "Invalid Active Code";
         /* If user pressed Activate on an already-active code bound to this TV, automatically Restore -> Activate! */
         if (mode === "active" && !isRetry && msg.toLowerCase().indexOf("active") !== -1) {
-          doActivate("restore", code, true);
+          doActivate("restore", code, true, silent);
           return;
         }
-        setLoginMsg(msg, true);
+        if (!silent) setLoginMsg(msg, true);
         return;
       }
       /* mode="restore" ONLY returns { status:100, code:"..." } without username/password — chain mode="active" to fetch real Xtream creds! */
@@ -1758,7 +1866,7 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
         var restoredCode = String(res.code || code || "");
         if (restoredCode) {
           codeInput.value = restoredCode;
-          doActivate("active", restoredCode, true);
+          doActivate("active", restoredCode, true, silent);
           return;
         }
       }
@@ -1770,7 +1878,7 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
         expire: String(res.expire || res.exp_date || "Active"),
         message: String(res.message || "")
       });
-      setLoginMsg("Activated! Loading...", false);
+      if (!silent) setLoginMsg("Activated! Loading...", false);
       openHome();
     });
   }
@@ -3866,18 +3974,70 @@ body.brand-alibaba .sub-opt.active { border-color: #D4AF37; background: #262010;
     else if (kc === 40) { ev.preventDefault(); handleZoneDpad("down"); }
   }, true);
 
-  /* ==================== BOOT ==================== */
+  /* ==================== BOOT (ANDROID-STYLE PERSISTENT AUTO-LOGIN) ==================== */
   if (window.__autoResizeTV) window.__autoResizeTV();
+
+  function silentRefreshSession(sess) {
+    if (!sess || !sess.code) return;
+    postV6({ mode: "active", code: sess.code, remember_me: 1 }, function (err, res) {
+      if (err || !res) return;
+      var st = Number(res.status);
+      if ((st === 100 || st === 101) && res.username && res.password) {
+        saveSession({
+          code: String(res.code || sess.code),
+          username: String(res.username),
+          password: String(res.password),
+          serverUrl: SERVER_URL,
+          expire: String(res.expire || res.exp_date || sess.expire || "Active"),
+          message: String(res.message || "")
+        });
+        var expShort = String(res.expire || res.exp_date || sess.expire || "Active").split(" ")[0];
+        var te = document.getElementById("top-expire");
+        var he = document.getElementById("home-expire");
+        if (te) te.textContent = "Exp: " + expShort;
+        if (he) he.innerHTML = '<span class="dot-red"></span>Exp: ' + esc(expShort);
+      }
+    });
+  }
+
+  function finishBoot(sess) {
+    updateLoginMacLabel();
+    if (sess && sess.username && sess.password) {
+      saveSession(sess);
+      openHome();
+      silentRefreshSession(sess);
+    } else if (sess && sess.code) {
+      showLogin();
+      codeInput.value = sess.code;
+      doActivate("active", sess.code, true, false);
+    } else {
+      showLogin();
+      /* Auto-restore by TV MAC/SN silently like Android (recovers subscription automatically if local session was cleared) */
+      doActivate("restore", "restore", true, true);
+    }
+  }
+
   var _bootSess = getSession();
   if (_bootSess && _bootSess.username && _bootSess.password) {
-    openHome();
-  } else if (_bootSess && _bootSess.code) {
-    /* Self-heal old restore session that was saved without password! */
-    showLogin();
-    codeInput.value = _bootSess.code;
-    doActivate("active", _bootSess.code, false);
+    /* Fast path: localStorage or Cookie already has session — enter Home immediately & sync IndexedDB */
+    saveHw(getHw());
+    finishBoot(_bootSess);
   } else {
-    showLogin();
+    /* Slow path (e.g. LG webOS cleared localStorage on exit): hydrate HW + Session from IndexedDB first! */
+    tvIdbGet("echoo_tv_hw", function (idbHwRaw) {
+      try {
+        var idbHw = idbHwRaw ? JSON.parse(idbHwRaw) : null;
+        if (idbHw && idbHw.mac && idbHw.sn) saveHw(idbHw);
+      } catch (e) {}
+      tvIdbGet("echoo_tv_session", function (idbSessRaw) {
+        var idbSess = null;
+        try {
+          var parsed = idbSessRaw ? JSON.parse(idbSessRaw) : null;
+          if (parsed && parsed.code) idbSess = parsed;
+        } catch (e) {}
+        finishBoot(idbSess || _bootSess);
+      });
+    });
   }
   /* Lazy-load hls.js ONLY on modern Chrome >= 60 (never blocks page load or Chrome 38!) */
   try {
